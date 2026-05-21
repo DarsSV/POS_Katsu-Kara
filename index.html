@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katsu & Kara - Ultimate Customizable POS System</title>
+    <style>
+        /* ==========================================================================
+           THEME DESIGN SYSTEM 
+           ========================================================================== */
+        
+        /* 1. STANDARD BLUE */
+        :root {
+            --body-bg: #f8f9fa;
+            --panel-bg: #ffffff;
+            --card-bg: #ffffff;
+            --primary-accent: #0d6efd;
+            --primary-hover: #0b5ed7;
+            --success-green: #198754;
+            --success-hover: #157347;
+            --border-color: #dee2e6;
+            --text-dark: #212529;
+            --text-muted: #6c757d;
+            --grid-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+
+        /* 2. KATSU DARK RED */
+        body.theme-katsu-dark {
+            --body-bg: #1a1a1a;
+            --panel-bg: #2a2a2a;
+            --card-bg: #333333;
+            --primary-accent: #e53935;
+            --primary-hover: #b71c1c;
+            --success-green: #43a047;
+            --success-hover: #2e7d32;
+            --border-color: #444444;
+            --text-dark: #f5f5f5;
+            --text-muted: #aaaaaa;
+        }
+
+        /* 3. KATSU LIGHT CREAM */
+        body.theme-katsu-light {
+            --body-bg: #fdfbf7;
+            --panel-bg: #f7f3e8;
+            --card-bg: #ffffff;
+            --primary-accent: #c62828;
+            --primary-hover: #9a0007;
+            --success-green: #388e3c;
+            --success-hover: #1b5e20;
+            --border-color: #e0dcd3;
+            --text-dark: #3e2723;
+            --text-muted: #795548;
+        }
+
+        /* 4. MATCHA & BAMBOO */
+        body.theme-matcha {
+            --body-bg: #f1f3f0;
+            --panel-bg: #e2e7e1;
+            --card-bg: #ffffff;
+            --primary-accent: #556b2f;
+            --primary-hover: #3b4d1f;
+            --success-green: #2e7d32;
+            --success-hover: #1b5e20;
+            --border-color: #cbd3c8;
+            --text-dark: #242b21;
+            --text-muted: #5b6655;
+        }
+
+        /* 5. TOKYO NEON */
+        body.theme-neon {
+            --body-bg: #0d0e15;
+            --panel-bg: #161925;
+            --card-bg: #1f2336;
+            --primary-accent: #ff007f;
+            --primary-hover: #d00068;
+            --success-green: #00f5d4;
+            --success-hover: #00bfa5;
+            --border-color: #2d324d;
+            --text-dark: #ffffff;
+            --text-muted: #9499b3;
+        }
+
+        /* ==========================================================================
+           USER CUSTOMIZATION MANAGEMENT BAR
+           ========================================================================== */
+        .customizer-bar {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .control-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+            width: 100%;
+        }
+
+        .color-pickers-inline {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .color-picker-wrapper input[type="color"] {
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        /* ==========================================================================
+           CORE LAYOUT FRAMEWORK
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            font-size: 1.75rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            width: 150px;
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+        }
+
+        .theme-select {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* --- LEFT SIDE: GRID CONFIG --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: var(--grid-columns);
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .menu-card {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-name {
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+
+        .item-price {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+        }
+
+        .qty-input {
+            width: 100%;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: var(--panel-bg);
+            color: var(--text-dark);
+        }
+
+        .btn-add {
+            background-color: var(--primary-accent);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            align-self: flex-end;
+            font-weight: 500;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+        }
+
+        /* --- RIGHT SIDE: CHECKOUT --- */
+        .order-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 300px;
+        }
+
+        .order-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* FEATURE 1: PLUS/MINUS BUTTON STYLES */
+        .order-item {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+        }
+
+        .order-item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .order-item-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .order-item-qty {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .order-item-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .btn-qty-adj {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            color: var(--text-dark);
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-qty-adj:hover {
+            background-color: var(--primary-accent);
+            color: #fff;
+            border-color: var(--primary-accent);
+        }
+
+        /* FEATURE 3: EMPTY STATE BOX */
+        .empty-cart-msg {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: 4px;
+            font-style: italic;
+            height: 100%;
+        }
+
+        /* FEATURE 2: SUMMARY BREAKDOWN ROW STYLES */
+        .checkout-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            border-collapse: collapse;
+        }
+
+        .breakdown-table td {
+            padding: 4px 0;
+        }
+
+        .breakdown-table td:last-child {
+            text-align: right;
+        }
+
+        .breakdown-total-row {
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 8px !important;
+        }
+
+        .live-change-row {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--success-green);
+        }
+
+        .payment-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-pay {
+            background-color: var(--success-green);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-print {
+            background-color: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* PRINT OVERRIDES */
+        @media print {
+            .customizer-bar, .header-controls, .btn-add, .qty-input, .payment-input, .action-buttons, .order-item-controls { visibility: hidden !important; display: none !important; }
+            body { background: #fff !important; padding: 0; }
+            .pos-container { grid-template-columns: 1fr; }
+            .panel:first-child { display: none !important; }
+            #order-list, #order-list * { visibility: visible; color: #000 !important; }
+            .breakdown-table, .breakdown-table * { visibility: visible; color: #000 !important; }
+            .order-item { border: none !important; border-bottom: 1px dashed #000 !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="customizer-bar">
+        <div class="control-group">
+            <label>1. Custom Brand Title</label>
+            <input type="text" class="control-input" id="custom-title-input" value="Katsu & Kara Terminal" oninput="updateStoreTitle()">
+        </div>
+
+        <div class="control-group">
+            <label>2. Dynamic Grid Columns</label>
+            <select class="control-input" id="column-selector" onchange="updateGridColumns()">
+                <option value="repeat(auto-fill, minmax(180px, 1fr))">Dynamic Adaptive</option>
+                <option value="repeat(2, 1fr)">2 Fixed Columns</option>
+                <option value="repeat(3, 1fr)">3 Fixed Columns</option>
+                <option value="repeat(4, 1fr)">4 Fixed Columns</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>3. Typography Settings</label>
+            <select class="control-input" id="font-selector" onchange="updateTypography()">
+                <option value="system-ui, sans-serif">Sans-Serif (Modern)</option>
+                <option value="'Georgia', serif">Serif (Traditional Elegant)</option>
+                <option value="'Courier New', monospace">Monospace (Retro Receipt)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>4. Manual Color Overrides</label>
+            <div class="color-pickers-inline">
+                <div class="color-picker-wrapper">
+                    <input type="color" id="bg-color-picker" value="#f8f9fa" oninput="updateCustomColors()">
+                    <span style="font-size:0.75rem">BG</span>
+                </div>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="panel-color-picker" value="#ffffff" oninput="updateCustomColors()">
+                    <span style="font-size:0.75rem">Panel</span>
+                </div>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="accent-color-picker" value="#0d6efd" oninput="updateCustomColors()">
+                    <span style="font-size:0.75rem">Btn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pos-container">
+        
+        <div class="panel">
+            <div class="panel-header">
+                <span id="pos-display-title">Katsu & Kara Terminal</span>
+                <div class="header-controls">
+                    <input type="text" class="search-input" id="search-menu" placeholder="Search item..." oninput="filterMenu()">
+                    
+                    <select class="theme-select" id="theme-selector" onchange="changeThemePreset()">
+                        <option value="default">1. Standard Blue</option>
+                        <option value="katsu-dark">2. Katsu Dark Red</option>
+                        <option value="katsu-light">3. Katsu Light Cream</option>
+                        <option value="matcha">4. Matcha & Bamboo</option>
+                        <option value="neon">5. Tokyo Neon</option>
+                    </select>
+                </div>
+            </div>
+            <div class="menu-grid" id="menu-grid">
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">Ordered Items</div>
+            <div class="order-content">
+                
+                <div class="order-list" id="order-list">
+                </div>
+
+                <div class="checkout-section">
+                    
+                    <table class="breakdown-table">
+                        <tr>
+                            <td>Subtotal</td>
+                            <td id="summary-subtotal">0.00 PHP</td>
+                        </tr>
+                        <tr>
+                            <td>VAT (12%)</td>
+                            <td id="summary-vat">0.00 PHP</td>
+                        </tr>
+                        <tr class="breakdown-total-row">
+                            <td>Total Due</td>
+                            <td id="summary-total">0.00 PHP</td>
+                        </tr>
+                        <tr class="live-change-row">
+                            <td>Change Due</td>
+                            <td id="summary-change">0.00 PHP</td>
+                        </tr>
+                    </table>
+
+                    <input type="number" class="payment-input" id="payment-amount" placeholder="Enter the amount here" min="0" oninput="calculateLiveChange()">
+                    
+                    <div class="action-buttons">
+                        <button class="btn-print" id="btn-print">Print Receipt</button>
+                        <button class="btn-pay" id="btn-pay">Pay!</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA INTERACTION LAYER ---
+        const menuItems = [
+            // --- KATSU SELECTION ---
+            { id: 'tonkatsu', name: 'Pork Tonkatsu Set', price: 180, img: 'https://images.unsplash.com/photo-1598514983318-2f64f8f4796c?w=400' },
+            { id: 'chicken-katsu', name: 'Chicken Katsu Set', price: 165, img: 'https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=400' },
+            { id: 'katsu-curry', name: 'Katsu Curry Rice', price: 210, img: 'https://images.unsplash.com/photo-1690373957245-c40dbe6ca46f?w=400' },
+            { id: 'menchi-katsu', name: 'Menchi Beef Katsu', price: 195, img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400' },
+
+            // --- KARAAGE SELECTION ---
+            { id: 'classic-karaage', name: 'Tori Karaage Classic', price: 150, img: 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=400' },
+            { id: 'spicy-karaage', name: 'Spicy Gochujang Kara', price: 160, img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400' },
+            { id: 'garlic-parm-kara', name: 'Garlic Butter Karaage', price: 165, img: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=400' },
+
+            // --- SIDE DISHES & EXTRAS ---
+            { id: 'shoyu-ramen', name: 'Mini Shoyu Ramen', price: 135, img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400' },
+            { id: 'gyoza-side', name: 'Pork Gyoza (5pcs)', price: 110, img: 'https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?w=400' },
+            { id: 'extra-rice', name: 'Gohan (Japanese Rice)', price: 35, img: 'https://images.unsplash.com/photo-1536304997881-a372c179924b?w=400' },
+
+            // --- BEVERAGES ---
+            { id: 'matcha-latte', name: 'Iced Matcha Milk', price: 95, img: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=400' },
+            { id: 'house-iced-tea', name: 'Tokyo Milk Tea', price: 75, img: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=400' }
+        ];
+
+        let currentOrder = {};
+        let runningTotalGlobal = 0; 
+
+        // ELEMENT SELECTORS
+        const menuGrid = document.getElementById('menu-grid');
+        const orderList = document.getElementById('order-list');
+        const paymentAmountInput = document.getElementById('payment-amount');
+        const btnPay = document.getElementById('btn-pay');
+        const btnPrint = document.getElementById('btn-print');
+        const searchInput = document.getElementById('search-menu');
+        
+        // Summary Breakdown Element Selectors
+        const summarySubtotal = document.getElementById('summary-subtotal');
+        const summaryVat = document.getElementById('summary-vat');
+        const summaryTotal = document.getElementById('summary-total');
+        const summaryChange = document.getElementById('summary-change');
+
+        // Theme Customizer References
+        const themeSelector = document.getElementById('theme-selector');
+        const customTitleInput = document.getElementById('custom-title-input');
+        const posDisplayTitle = document.getElementById('pos-display-title');
+        const columnSelector = document.getElementById('column-selector');
+        const fontSelector = document.getElementById('font-selector');
+        const bgColorPicker = document.getElementById('bg-color-picker');
+        const panelColorPicker = document.getElementById('panel-color-picker');
+        const accentColorPicker = document.getElementById('accent-color-picker');
+
+        // --- CUSTOMIZATION LOGIC ATTACHMENTS ---
+        window.changeThemePreset = function() {
+            document.body.className = ''; 
+            const targeted = themeSelector.value;
+            if (targeted !== 'default') {
+                document.body.classList.add(`theme-${targeted}`);
+            }
+            setTimeout(() => {
+                const styles = getComputedStyle(document.body);
+                bgColorPicker.value = rgbToHex(styles.getPropertyValue('--body-bg').trim());
+                panelColorPicker.value = rgbToHex(styles.getPropertyValue('--panel-bg').trim());
+                accentColorPicker.value = rgbToHex(styles.getPropertyValue('--primary-accent').trim());
+            }, 50);
+        };
+
+        window.updateStoreTitle = function() {
+            posDisplayTitle.textContent = customTitleInput.value || "Menu";
+        };
+
+        window.updateGridColumns = function() {
+            document.documentElement.style.setProperty('--grid-columns', columnSelector.value);
+        };
+
+        window.updateTypography = function() {
+            document.body.style.fontFamily = fontSelector.value;
+        };
+
+        window.updateCustomColors = function() {
+            const root = document.documentElement;
+            root.style.setProperty('--body-bg', bgColorPicker.value);
+            root.style.setProperty('--panel-bg', panelColorPicker.value);
+            root.style.setProperty('--card-bg', panelColorPicker.value);
+            root.style.setProperty('--primary-accent', accentColorPicker.value);
+        };
+
+        function rgbToHex(rgb) {
+            if(!rgb || rgb.startsWith('#')) return rgb;
+            const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+            if(!match) return "#ffffff";
+            return "#" + ((1 << 24) + (parseInt(match[1]) << 16) + (parseInt(match[2]) << 8) + parseInt(match[3])).toString(16).slice(1);
+        }
+
+        // --- TRANSACTION ENGINE SYSTEMS ---
+        function renderMenu(filterText = '') {
+            menuGrid.innerHTML = '';
+            const filtered = menuItems.filter(item => item.name.toLowerCase().includes(filterText.toLowerCase()));
+
+            if(filtered.length === 0) {
+                menuGrid.innerHTML = `<div style="padding: 20px; color: var(--text-muted); grid-column: 1/-1;">No matching food options.</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="card-body">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">${item.price} PHP</div>
+                        <input type="number" class="qty-input" id="qty-${item.id}" min="1" placeholder="1">
+                        <button class="btn-add" onclick="addToOrder('${item.id}')">Add to order</button>
+                    </div>
+                `;
+                menuGrid.appendChild(card);
+            });
+        }
+
+        window.filterMenu = function() {
+            renderMenu(searchInput.value);
+        };
+
+        window.addToOrder = function(itemId) {
+            const qtyInput = document.getElementById(`qty-${itemId}`);
+            const quantity = parseInt(qtyInput.value) || 1;
+
+            if (quantity <= 0) { alert("Please enter a valid quantity."); return; }
+            const itemInfo = menuItems.find(item => item.id === itemId);
+
+            if (currentOrder[itemId]) {
+                currentOrder[itemId].quantity += quantity;
+            } else {
+                currentOrder[itemId] = { name: itemInfo.name, price: itemInfo.price, quantity: quantity };
+            }
+            qtyInput.value = '';
+            updateOrderUI();
+        };
+
+        window.adjustQty = function(itemId, amount) {
+            if (!currentOrder[itemId]) return;
+
+            currentOrder[itemId].quantity += amount;
+
+            if (currentOrder[itemId].quantity <= 0) {
+                delete currentOrder[itemId];
+            }
+
+            updateOrderUI();
+        };
+
+        window.calculateLiveChange = function() {
+            const cashGiven = parseFloat(paymentAmountInput.value) || 0;
+            if (cashGiven >= runningTotalGlobal && runningTotalGlobal > 0) {
+                const calculatedChange = cashGiven - runningTotalGlobal;
+                summaryChange.textContent = `${calculatedChange.toFixed(2)} PHP`;
+            } else {
+                summaryChange.textContent = `0.00 PHP`;
+            }
+        };
+
+        function updateOrderUI() {
+            orderList.innerHTML = '';
+            let rawSubtotal = 0;
+
+            localStorage.setItem('pos_current_order', JSON.stringify(currentOrder));
+
+            if (Object.keys(currentOrder).length === 0) {
+                orderList.innerHTML = `
+                    <div class="empty-cart-msg">
+                        <p>No items selected yet.</p>
+                        <p style="font-size: 0.85rem; margin-top: 5px;">Select an item to begin building receipt.</p>
+                    </div>
+                `;
+                summarySubtotal.textContent = "0.00 PHP";
+                summaryVat.textContent = "0.00 PHP";
+                summaryTotal.textContent = "0.00 PHP";
+                summaryChange.textContent = "0.00 PHP";
+                runningTotalGlobal = 0;
+                return;
+            }
+
+            Object.keys(currentOrder).forEach(key => {
+                const orderItem = currentOrder[key];
+                const itemCostTotal = orderItem.price * orderItem.quantity;
+                rawSubtotal += itemCostTotal;
+
+                const orderRow = document.createElement('div');
+                orderRow.className = 'order-item';
+                orderRow.innerHTML = `
+                    <div class="order-item-details">
+                        <div class="order-item-name">${orderItem.name}</div>
+                        <div class="order-item-qty">Qty: ${orderItem.quantity} (${itemCostTotal} PHP)</div>
+                    </div>
+                    <div class="order-item-controls">
+                        <button class="btn-qty-adj" onclick="adjustQty('${key}', -1)">-</button>
+                        <button class="btn-qty-adj" onclick="adjustQty('${key}', 1)">+</button>
+                    </div>
+                `;
+                orderList.appendChild(orderRow);
+            });
+
+            const vatCalculated = rawSubtotal * 0.12;
+            const finalTotalDue = rawSubtotal + vatCalculated;
+            runningTotalGlobal = finalTotalDue;
+
+            summarySubtotal.textContent = `${rawSubtotal.toFixed(2)} PHP`;
+            summaryVat.textContent = `${vatCalculated.toFixed(2)} PHP`;
+            summaryTotal.textContent = `${finalTotalDue.toFixed(2)} PHP`;
+            
+            calculateLiveChange();
+        }
+
+        btnPay.addEventListener('click', () => {
+            if (runningTotalGlobal === 0) { alert("Your order list is empty!"); return; }
+
+            const cashGiven = parseFloat(paymentAmountInput.value);
+            if (isNaN(cashGiven) || cashGiven <= 0) { alert("Please enter a valid payment amount."); return; }
+
+            if (cashGiven < runningTotalGlobal) {
+                alert(`Insufficient payment! Total amount due is ${runningTotalGlobal.toFixed(2)} PHP, but received ${cashGiven.toFixed(2)} PHP.`);
+            } else {
+                const change = cashGiven - runningTotalGlobal;
+                alert(`Transaction Approved!\nTotal: ${runningTotalGlobal.toFixed(2)} PHP\nCash Rendered: ${cashGiven.toFixed(2)} PHP\nChange Due: ${change.toFixed(2)} PHP`);
+                currentOrder = {};
+                paymentAmountInput.value = '';
+                updateOrderUI();
+            }
+        });
+
+        btnPrint.addEventListener('click', () => {
+            if (Object.keys(currentOrder).length === 0) { alert("There are no items in the order to print!"); return; }
+            window.print();
+        });
+
+        // Initialize state
+        const savedOrder = localStorage.getItem('pos_current_order');
+        currentOrder = savedOrder ? JSON.parse(savedOrder) : {};
+
+        updateOrderUI();
+        renderMenu();
+    </script>
+</body>
+</html>
